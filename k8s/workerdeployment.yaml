@@ -1,0 +1,30 @@
+apiVersion: temporal.io/v1alpha1
+kind: WorkerDeployment
+metadata:
+  name: my-python-worker
+  namespace: default
+spec:
+  replicas: 1
+  workerOptions:
+    connectionRef:
+      name: my-python-worker
+    temporalNamespace: "deepika-test-namespace.a2dd6"
+  rollout:
+    strategy: Progressive
+    steps:
+      - rampPercentage: 25
+        pauseDuration: 60s
+      - rampPercentage: 50
+        pauseDuration: 60s
+  sunset:
+    scaledownDelay: 0s
+    deleteDelay: 30s
+  template:
+    spec:
+      containers:
+        - name: main
+          image: my-python-worker:v1
+          imagePullPolicy: IfNotPresent
+          readinessProbe:
+            httpGet:
+              port: 8080
